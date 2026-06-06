@@ -1,0 +1,87 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// 1. PUBLIC SCHEMA TABLES (Global Metadata)
+// ==========================================
+
+model Tenant {
+  id         String   @id @default(uuid())
+  name       String
+  domain     String   @unique
+  segment    String   // cleanops | tecnikops | kitops | medocup
+  plan       String   // basic | business | enterprise
+  schemaName String   // e.g. tenant_abc123_limpeza
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ==========================================
+// 2. TENANT SCHEMA TABLES (Isolated Data)
+// ==========================================
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  role      String   // admin | manager | worker
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// CleanOps Specific
+model Schedule {
+  id          String   @id @default(uuid())
+  tenantId    String?
+  clientName  String
+  address     String
+  serviceType String   // e.g. Residencia Express, Pos-Obra
+  date        DateTime
+  status      String   // PENDING | IN_PROGRESS | COMPLETED | CANCELLED
+  createdAt   DateTime @default(now())
+}
+
+// TecnikOps Specific
+model ServiceOrder {
+  id          String   @id @default(uuid())
+  tenantId    String?
+  title       String
+  description String
+  assetName   String   // Name of the equipment/asset
+  priority    String   // LOW | MEDIUM | HIGH | CRITICAL
+  status      String   // OPEN | IN_PROGRESS | ON_HOLD | RESOLVED
+  createdAt   DateTime @default(now())
+}
+
+// KitOps Specific
+model InventoryKit {
+  id        String   @id @default(uuid())
+  tenantId  String?
+  name      String
+  skuCode   String   @unique
+  quantity  Int      @default(0)
+  location  String   // Bench/Line location
+  createdAt DateTime @default(now())
+}
+
+// MedOcup Specific
+model OccupationalExam {
+  id           String   @id @default(uuid())
+  tenantId     String?
+  employeeName String
+  examName     String   // e.g. Audiometria, Eletrocardiograma
+  status       String   // SCHEDULED | COMPLETED | EXPIRED
+  result       String?  // APTO | INAPTO
+  scheduledFor DateTime
+  createdAt    DateTime @default(now())
+}
